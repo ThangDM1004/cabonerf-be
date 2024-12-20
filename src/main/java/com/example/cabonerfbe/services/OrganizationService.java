@@ -69,7 +69,7 @@ public interface OrganizationService {
      * @return the list
      */
     List<InviteUserOrganizationDto> invite(UUID userId, InviteUserToOrganizationRequest request);
-    List<String> inviteByEmail(UUID userId, InviteUserToOrganizationByEmailRequest request);
+    InviteUserOrganizationDto inviteByEmail(UUID userId, InviteUserToOrganizationByEmailRequest request);
 
 
     /**
