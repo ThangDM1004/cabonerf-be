@@ -349,6 +349,59 @@ public class OrganizationServiceImpl implements OrganizationService {
     }
 
     @Override
+    public InviteUserOrganizationDto inviteByEmail(UUID userId, InviteUserToOrganizationByEmailRequest request) {
+        Organization organization = organizationRepository.findById(request.getOrganizationId())
+                .orElseThrow(() -> CustomExceptions.badRequest(MessageConstants.NO_ORGANIZATION_FOUND));
+
+        Optional<Users> user = userRepository.findByEmail(request.getEmail());
+        UserOrganization uo = new UserOrganization();
+
+        if(user.isPresent()) {
+            uo.setOrganization(organization);
+            uo.setUser(user.get());
+            uo.setRole(roleRepository.findByName(Constants.LCA_STAFF).orElseThrow());
+            uo.setHasJoined(true);
+            userOrganizationRepository.save(uo);
+
+            messagePublisher.publishSendMailInviteToOrganization(
+                    new SendMailInviteRequest(uo.getUser().getEmail(), uo.getOrganization().getName()));
+        }else{
+            String password = PasswordGenerator.generateRandomPassword(8);
+            Users newAccount = new Users();
+            newAccount.setEmail(request.getEmail());
+            newAccount.setFullName(request.getEmail());
+            newAccount.setUserVerifyStatus(userVerifyStatusRepository.findByName("Verified").get());
+            newAccount.setRole(roleRepository.findByName(Constants.LCA_STAFF).orElseThrow());
+            newAccount.setPassword(passwordEncoder.encode(password));
+            newAccount.setProfilePictureUrl(Constants.DEFAULT_USER_IMAGE);
+            newAccount = userRepository.save(newAccount);
+
+            uo.setOrganization(organization);
+            uo.setUser(newAccount);
+            uo.setRole(roleRepository.findByName(Constants.LCA_STAFF).orElseThrow());
+            uo.setHasJoined(true);
+
+            //Send-mail
+            messagePublisher.publishSendMailCreateAccountOrganization(
+                    new SendMailCreateAccountOrganizationRequest(request.getEmail(), password)
+            );
+            //----------------------
+
+            Organization o = new Organization();
+            o.setName(Constants.DEFAULT_ORGANIZATION);
+            o.setContract(null);
+            o.setLogo(Constants.DEFAULT_USER_IMAGE);
+            o = organizationRepository.save(o);
+        }
+        InviteUserOrganizationDto memberDto = new InviteUserOrganizationDto();
+        memberDto.setId(uo.getId());
+        memberDto.setUser(userConverter.forInvite(uo.getUser()));
+        memberDto.setRole(roleConverter.fromRoleToRoleDto(uo.getRole()));
+        memberDto.setHasJoined(uo.isHasJoined());
+        return memberDto;
+    }
+
+    @Override
     public LoginResponse acceptInvite(UUID userOrganizationId, String token) {
 
         InviteOrganizationToken _token = jwtService.checkInviteToken(token);

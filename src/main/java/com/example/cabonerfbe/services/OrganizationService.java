@@ -5,6 +5,7 @@ import com.example.cabonerfbe.dto.GetOrganizationByUserDto;
 import com.example.cabonerfbe.dto.InviteUserOrganizationDto;
 import com.example.cabonerfbe.dto.OrganizationDto;
 import com.example.cabonerfbe.request.CreateOrganizationRequest;
+import com.example.cabonerfbe.request.InviteUserToOrganizationByEmailRequest;
 import com.example.cabonerfbe.request.InviteUserToOrganizationRequest;
 import com.example.cabonerfbe.request.UpdateOrganizationRequest;
 import com.example.cabonerfbe.response.GetAllOrganizationResponse;
@@ -68,6 +69,8 @@ public interface OrganizationService {
      * @return the list
      */
     List<InviteUserOrganizationDto> invite(UUID userId, InviteUserToOrganizationRequest request);
+    InviteUserOrganizationDto inviteByEmail(UUID userId, InviteUserToOrganizationByEmailRequest request);
+
 
     /**
      * Accept invite method.

@@ -423,6 +423,7 @@ public class API_PARAMS {
      * The constant INVITE_MEMBER_ORGANIZATION.
      */
     public static final String INVITE_MEMBER_ORGANIZATION = "/invite";
+    public static final String INVITE_MEMBER_BY_EMAIL_ORGANIZATION = "/invite-by-email";
     /**
      * The constant ACCEPT_INVITE_ORGANIZATION.
      */
