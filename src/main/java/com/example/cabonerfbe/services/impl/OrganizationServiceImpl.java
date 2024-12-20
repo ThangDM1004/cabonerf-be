@@ -395,6 +395,7 @@ public class OrganizationServiceImpl implements OrganizationService {
             userOrganization.setHasJoined(true);
             userOrganization.setRole(roleRepository.findByName(Constants.ORGANIZATION_MANAGER).orElseThrow());
             userOrganizationRepository.save(userOrganization);
+
             //Send-mail
             messagePublisher.publishSendMailCreateAccountOrganization(
                     new SendMailCreateAccountOrganizationRequest(request.getEmail(), password)
