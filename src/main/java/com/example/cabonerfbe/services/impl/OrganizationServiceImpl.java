@@ -380,7 +380,7 @@ public class OrganizationServiceImpl implements OrganizationService {
             uo.setUser(newAccount);
             uo.setRole(roleRepository.findByName(Constants.LCA_STAFF).orElseThrow());
             uo.setHasJoined(true);
-
+            userOrganizationRepository.save(uo);
             //Send-mail
             messagePublisher.publishSendMailCreateAccountOrganization(
                     new SendMailCreateAccountOrganizationRequest(request.getEmail(), password)
@@ -392,6 +392,13 @@ public class OrganizationServiceImpl implements OrganizationService {
             o.setContract(null);
             o.setLogo(Constants.DEFAULT_USER_IMAGE);
             o = organizationRepository.save(o);
+
+            UserOrganization userOrganization = new UserOrganization();
+            userOrganization.setOrganization(o);
+            userOrganization.setUser(newAccount);
+            userOrganization.setHasJoined(true);
+            userOrganization.setRole(roleRepository.findByName(Constants.ORGANIZATION_MANAGER).orElseThrow());
+            userOrganizationRepository.save(userOrganization);
         }
         InviteUserOrganizationDto memberDto = new InviteUserOrganizationDto();
         memberDto.setId(uo.getId());
