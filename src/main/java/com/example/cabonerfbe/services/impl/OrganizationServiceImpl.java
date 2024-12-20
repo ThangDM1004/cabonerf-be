@@ -363,8 +363,8 @@ public class OrganizationServiceImpl implements OrganizationService {
             uo.setHasJoined(true);
             userOrganizationRepository.save(uo);
 
-//            messagePublisher.publishSendMailInviteToOrganization(
-//                    new SendMailInviteRequest(uo.getUser().getEmail(), uo.getOrganization().getName()));
+            messagePublisher.publishSendMailInviteToOrganization(
+                    new SendMailInviteRequest(uo.getUser().getEmail(), uo.getOrganization().getName()));
         }else{
             String password = PasswordGenerator.generateRandomPassword(8);
             Users newAccount = new Users();
@@ -382,9 +382,9 @@ public class OrganizationServiceImpl implements OrganizationService {
             uo.setHasJoined(true);
 
             //Send-mail
-//            messagePublisher.publishSendMailCreateAccountOrganization(
-//                    new SendMailCreateAccountOrganizationRequest(request.getEmail(), password)
-//            );
+            messagePublisher.publishSendMailCreateAccountOrganization(
+                    new SendMailCreateAccountOrganizationRequest(request.getEmail(), password)
+            );
             //----------------------
 
             Organization o = new Organization();
