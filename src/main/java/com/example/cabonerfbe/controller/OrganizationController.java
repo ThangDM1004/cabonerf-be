@@ -4,6 +4,7 @@ import com.example.cabonerfbe.enums.API_PARAMS;
 import com.example.cabonerfbe.enums.Constants;
 import com.example.cabonerfbe.enums.MessageConstants;
 import com.example.cabonerfbe.request.CreateOrganizationRequest;
+import com.example.cabonerfbe.request.InviteUserToOrganizationByEmailRequest;
 import com.example.cabonerfbe.request.InviteUserToOrganizationRequest;
 import com.example.cabonerfbe.request.UpdateOrganizationRequest;
 import com.example.cabonerfbe.response.ResponseObject;
@@ -248,6 +249,14 @@ public class OrganizationController {
         log.info("Start leaveOrganization. userId: {}", userId);
         return ResponseEntity.ok().body(
                 new ResponseObject(Constants.RESPONSE_STATUS_SUCCESS, "Leave organization success", organizationService.leaveOrganization(userId, userOrganizationId))
+        );
+    }
+
+    @PostMapping(API_PARAMS.ORGANIZATION_MANAGER + API_PARAMS.ORGANIZATION + API_PARAMS.INVITE_MEMBER_BY_EMAIL_ORGANIZATION)
+    public ResponseEntity<ResponseObject> inviteMemberOrganizationByEmail(@RequestHeader("x-user-id") UUID userId, @Valid @RequestBody InviteUserToOrganizationByEmailRequest request) {
+        log.info("Start inviteMemberOrganization. Request: {}", request);
+        return ResponseEntity.ok().body(
+                new ResponseObject(Constants.RESPONSE_STATUS_SUCCESS, "Invite member organization success", organizationService.inviteByEmail(userId, request))
         );
     }
 }

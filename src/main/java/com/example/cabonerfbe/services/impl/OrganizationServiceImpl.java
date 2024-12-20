@@ -349,6 +349,45 @@ public class OrganizationServiceImpl implements OrganizationService {
     }
 
     @Override
+    public List<String> inviteByEmail(UUID userId, InviteUserToOrganizationByEmailRequest request) {
+        Organization organization = organizationRepository.findById(request.getOrganizationId())
+                .orElseThrow(() -> CustomExceptions.badRequest(MessageConstants.NO_ORGANIZATION_FOUND));
+
+        Optional<Users> user = userRepository.findByEmail(request.getEmail());
+        if(user.isPresent()) {
+            UserOrganization uo = new UserOrganization();
+            uo.setOrganization(organization);
+            uo.setUser(user.get());
+            uo.setRole(roleRepository.findByName(Constants.LCA_STAFF).orElseThrow());
+            uo.setHasJoined(true);
+            userOrganizationRepository.save(uo);
+        }else{
+            String password = PasswordGenerator.generateRandomPassword(8);
+            Users newAccount = new Users();
+            newAccount.setEmail(request.getEmail());
+            newAccount.setFullName(request.getEmail());
+            newAccount.setUserVerifyStatus(userVerifyStatusRepository.findByName("Verified").get());
+            newAccount.setRole(roleRepository.findByName(Constants.LCA_STAFF).orElseThrow());
+            newAccount.setPassword(passwordEncoder.encode(password));
+            newAccount.setProfilePictureUrl(Constants.DEFAULT_USER_IMAGE);
+            newAccount = userRepository.save(newAccount);
+
+            //Send-mail
+            messagePublisher.publishSendMailCreateAccountOrganization(
+                    new SendMailCreateAccountOrganizationRequest(request.getEmail(), password)
+            );
+            //----------------------
+
+            Organization o = new Organization();
+            o.setName(Constants.DEFAULT_ORGANIZATION);
+            o.setContract(null);
+            o.setLogo(Constants.DEFAULT_USER_IMAGE);
+            o = organizationRepository.save(o);
+        }
+        return Collections.emptyList();
+    }
+
+    @Override
     public LoginResponse acceptInvite(UUID userOrganizationId, String token) {
 
         InviteOrganizationToken _token = jwtService.checkInviteToken(token);
